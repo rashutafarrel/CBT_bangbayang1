@@ -1,0 +1,8 @@
+{
+  "name": "CBT — Sistem Ujian Berbasis Komputer",
+  "description": "Aplikasi web Computer Based Test (CBT) sekolah dan madrasah dengan protokol anti-kecurangan, formula KaTeX, bank soal terpadu, dan dashboard proktor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

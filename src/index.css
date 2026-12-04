@@ -1,0 +1,366 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background-color: #f8fafc;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark body {
+    background-color: #020617;
+    color: #f1f5f9;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .font-arabic {
+    font-family: 'Amiri Quran', 'Amiri', 'Noto Naskh Arabic', 'Noto Sans Arabic', 'Traditional Arabic', serif;
+    line-height: 2;
+    letter-spacing: 0;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+  }
+
+  html.dark input,
+  html.dark select,
+  html.dark textarea {
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ensure KaTeX formulas scale cleanly and match body contrast */
+.katex-display {
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-card {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+}
+
+.cards-sheet {
+  width: 297mm;
+  min-height: 210mm;
+  padding: 8mm;
+  margin: 0 auto;
+  background: #e2e8f0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 5mm;
+  break-after: page;
+  page-break-after: always;
+}
+
+.cards-sheet:last-child {
+  break-after: auto;
+  page-break-after: auto;
+}
+
+.exam-card {
+  position: relative;
+  min-height: 56mm;
+  overflow: hidden;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px dashed #64748b;
+  border-radius: 3mm;
+  padding: 9mm 6mm 8mm;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.exam-card-accent {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 6mm;
+  background: #172554;
+}
+
+.exam-card-bottom-accent {
+  position: absolute;
+  z-index: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 6mm;
+  background: #172554;
+}
+
+.exam-card-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4mm;
+  padding-top: 2mm;
+  border-bottom: 0.3mm solid #cbd5e1;
+  padding-bottom: 2mm;
+}
+
+.exam-card-logo,
+.exam-card-logo-placeholder {
+  width: 15mm;
+  height: 15mm;
+  flex: 0 0 15mm;
+  object-fit: contain;
+}
+
+.exam-card-logo {
+  border-radius: 50%;
+  border: 0.8mm solid #1e3a8a;
+  background: #ffffff;
+  padding: 1mm;
+}
+
+.exam-card-logo-placeholder {
+  border-radius: 50%;
+  border: 0.8mm solid #1e3a8a;
+  background: #dbeafe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1e3a8a;
+  font-size: 17pt;
+  font-weight: 800;
+}
+
+.exam-card-heading {
+  min-width: 0;
+}
+
+.exam-card-school {
+  margin: 0;
+  color: #1e3a8a;
+  font-size: 8.5pt;
+  font-weight: 700;
+}
+
+.exam-card h2 {
+  margin: 0.5mm 0 0;
+  color: #172554;
+  font-size: 13pt;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.exam-card-event {
+  margin: 1.2mm 0 0;
+  color: #334155;
+  font-size: 7.5pt;
+}
+
+.exam-card-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6mm;
+  padding-top: 3mm;
+  padding-bottom: 3mm;
+}
+
+.exam-card-qr-column {
+  flex: 0 0 25mm;
+  text-align: center;
+}
+
+.exam-card-qr-frame {
+  width: 24mm;
+  height: 24mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.8mm solid #1e3a8a;
+  border-radius: 50%;
+  background: #ffffff;
+  padding: 2mm;
+}
+
+.exam-card-qr {
+  width: 20mm;
+  height: 20mm;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.exam-card-details {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2.4mm;
+}
+
+.exam-card-details div {
+  display: grid;
+  grid-template-columns: 32mm 1fr;
+  gap: 2mm;
+  align-items: baseline;
+  font-size: 8.5pt;
+}
+
+.exam-card-details span::after {
+  content: ':';
+  float: right;
+  margin-right: 1mm;
+}
+
+.exam-card-details strong {
+  position: relative;
+  overflow-wrap: anywhere;
+  font-size: 8pt;
+  font-weight: 600;
+  padding-bottom: 0.8mm;
+  border-bottom: 0.3mm dotted #334155;
+  white-space: nowrap;
+}
+
+.exam-card-scan {
+  width: auto;
+  margin: 1.5mm 0 0;
+  color: #475569;
+  font-size: 5.5pt;
+  line-height: 1.2;
+  text-align: center;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  .cards-print-controls,
+  .cards-sheet-wrap {
+    overflow: visible !important;
+  }
+
+  .cards-print-controls {
+    display: none !important;
+  }
+
+  .cards-print-root {
+    display: block !important;
+  }
+
+  .cards-sheet-wrap {
+    padding: 0 !important;
+  }
+
+  .cards-sheet {
+    width: 297mm;
+    height: 210mm;
+    min-height: 210mm;
+    margin: 0;
+    padding: 8mm;
+    background: #ffffff;
+    gap: 5mm;
+    box-sizing: border-box;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .cards-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .exam-card {
+    min-height: 0;
+    border-radius: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
