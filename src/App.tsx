@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { fetchPublicBootstrap, hasAdminAuth } from './lib/api';
+import { WelcomePage } from './pages/WelcomePage';
 import { StudentLoginPage } from './pages/StudentLoginPage';
 import { StudentDashboardPage } from './pages/StudentDashboardPage';
 import { ExamWorkspacePage } from './pages/ExamWorkspacePage';
@@ -18,6 +19,7 @@ import type {
 } from './types/cbt';
 
 type AppRoute =
+  | 'welcome'
   | 'student_login'
   | 'student_dashboard'
   | 'student_exam'
@@ -32,15 +34,18 @@ export default function App() {
       if (path.startsWith('/admin')) {
         return hasAdminAuth() ? 'admin_dashboard' : 'admin_login';
       }
+      if (path === '/ujian/login') {
+        return 'student_login';
+      }
     }
-    return 'student_login';
+    return 'welcome';
   });
 
   const [institution, setInstitution] = useState<InstitutionSettings>({
     id: '00000000-0000-4000-8000-000000000001',
-    school_name: 'CBT',
+    school_name: 'SDN Bangbayang I Kecamatan Lemahsugih',
     logo_url: '',
-    academic_year: '2025/2026',
+    academic_year: '2026/2027',
     exam_event_name: 'Sistem Ujian Berbasis Komputer',
     kkm_score: 75,
   });
@@ -91,8 +96,10 @@ export default function App() {
         setRoute('student_dashboard');
       } else if (path === '/ujian/selesai' && finishedState) {
         setRoute('student_result');
-      } else {
+      } else if (path === '/ujian/login') {
         setRoute('student_login');
+      } else {
+        setRoute('welcome');
       }
     };
 
@@ -124,7 +131,7 @@ export default function App() {
         onLogout={() => {
           setStudentDashboard(null);
           void refreshBootstrap();
-          navigate('student_login', '/');
+          navigate('student_login', '/ujian/login');
         }}
       />
     );
@@ -152,7 +159,7 @@ export default function App() {
         onLogout={() => {
           setFinishedState(null);
           void refreshBootstrap();
-          navigate('student_login', '/');
+          navigate('student_login', '/ujian/login');
         }}
       />
     );
@@ -163,7 +170,7 @@ export default function App() {
         onSuccess={() => navigate('admin_dashboard', '/admin/dashboard')}
         onBackToStudent={() => {
           void refreshBootstrap();
-          navigate('student_login', '/');
+          navigate('student_login', '/ujian/login');
         }}
       />
     );
@@ -172,12 +179,12 @@ export default function App() {
       <AdminDashboardLayout
         onLogoutToStudent={() => {
           void refreshBootstrap();
-          navigate('student_login', '/');
+          navigate('student_login', '/ujian/login');
         }}
         onUnauthorized={() => navigate('admin_login', '/admin/login')}
       />
     );
-  } else {
+  } else if (route === 'student_login') {
     page = (
       <StudentLoginPage
         institution={institution}
@@ -194,12 +201,28 @@ export default function App() {
         }
       />
     );
+  } else {
+    page = (
+      <WelcomePage
+        institution={institution}
+        onSelectStudent={() => {
+          void refreshBootstrap();
+          navigate('student_login', '/ujian/login');
+        }}
+        onSelectProctor={() =>
+          navigate(
+            hasAdminAuth() ? 'admin_dashboard' : 'admin_login',
+            hasAdminAuth() ? '/admin/dashboard' : '/admin/login'
+          )
+        }
+      />
+    );
   }
 
   return (
     <>
       {page}
-      <ThemeToggle />
+      {route !== 'welcome' && <ThemeToggle />}
     </>
   );
 }

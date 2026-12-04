@@ -13,7 +13,8 @@ import {
   X,
 } from 'lucide-react';
 import { studentLogin } from '../lib/api';
-import loginBackdrop from '../assets/images/login_campus_backdrop_1795673991995.jpg';
+import { NightSkyBackdrop } from '../components/NightSkyBackdrop';
+import { GlobalFooter } from '../components/GlobalFooter';
 import type {
   Exam,
   ExamSessionNumber,
@@ -22,6 +23,7 @@ import type {
 } from '../types/cbt';
 import {
   evaluateExamScheduleWindow,
+  filterActiveTodayExams,
   filterExamsBySession,
   formatExamSessionLabel,
   formatExamWindowRange,
@@ -43,7 +45,23 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
   onLoginSuccess,
   onGoToAdmin,
 }) => {
-  const sortedExams = useMemo(() => sortExamsBySession(exams), [exams]);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const visibleTodayExams = useMemo(
+    () => filterActiveTodayExams(exams, nowMs),
+    [exams, nowMs]
+  );
+  const sortedExams = useMemo(
+    () => sortExamsBySession(visibleTodayExams),
+    [visibleTodayExams]
+  );
   const session1Exams = useMemo(() => filterExamsBySession(sortedExams, 1), [sortedExams]);
   const session2Exams = useMemo(() => filterExamsBySession(sortedExams, 2), [sortedExams]);
 
@@ -95,7 +113,7 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
     : sessionExams[0]?.id || '';
 
   const selectedExam = sessionExams.find((item) => item.id === activeExamId) || null;
-  const selectedWindow = selectedExam ? evaluateExamScheduleWindow(selectedExam) : null;
+  const selectedWindow = selectedExam ? evaluateExamScheduleWindow(selectedExam, nowMs) : null;
 
   const handleSelectSession = (session: ExamSessionNumber) => {
     setSelectedSession(session);
@@ -151,23 +169,14 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
 
   return (
     <div className="relative min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
-      {/* Subtle Architectural Backdrop with Measured Scrim */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        <img
-          src={loginBackdrop}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover opacity-20 dark:opacity-12 scale-[1.01]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-50/90 via-slate-50/95 to-slate-50 dark:from-slate-950/90 dark:via-slate-950/95 dark:to-slate-950" />
-      </div>
+      <NightSkyBackdrop variant="hero" />
 
       {/* Top Bar Contract: 3 clean zones */}
-      <header className="relative z-20 sticky top-0 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+      <header className="relative z-20 sticky top-0 border-b border-slate-200/80 dark:border-[#AEC6E5]/15 bg-white/85 dark:bg-[#0D0930]/82 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3 sm:gap-8">
           <a
             href="#login-peserta"
-            className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 truncate max-w-[220px] sm:max-w-xs"
+            className="text-sm sm:text-base font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap min-w-0 truncate sm:max-w-md"
           >
             {institution.school_name}
           </a>
@@ -199,7 +208,7 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
           <button
             type="button"
             onClick={onGoToAdmin}
-            className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-2"
+            className="px-4 py-2 rounded-lg bg-[#1E0F75] hover:bg-[#1C1DAB] dark:bg-[#CBD8E8] dark:hover:bg-white text-white dark:text-[#1E0F75] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-2"
           >
             <Lock className="w-3.5 h-3.5" />
             <span>Panel Proktor</span>
@@ -221,19 +230,19 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
                 className="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 bg-white dark:bg-slate-900"
               />
             ) : (
-              <div className="w-16 h-16 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/70 flex items-center justify-center shrink-0 text-indigo-600 dark:text-indigo-400">
+              <div className="w-16 h-16 rounded-xl bg-indigo-50 dark:bg-[#1E0F75]/80 border border-indigo-200 dark:border-[#3785D8]/45 flex items-center justify-center shrink-0 text-indigo-700 dark:text-[#AEC6E5] shadow-xs">
                 <BookOpen className="w-7 h-7" />
               </div>
             )}
 
             <div className="space-y-1.5 min-w-0">
-              <p className="text-sm font-medium text-indigo-600 dark:text-indigo-400">
+              <p className="text-sm font-medium text-indigo-700 dark:text-[#C08CE2]">
                 {institution.exam_event_name} · Tahun Pelajaran {institution.academic_year}
               </p>
               <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight leading-tight text-balance">
                 Sistem Ujian Berbasis Komputer
               </h1>
-              <p className="text-base font-medium text-slate-600 dark:text-slate-400">
+              <p className="text-base font-medium text-slate-600 dark:text-[#AEC6E5]">
                 {institution.school_name}
               </p>
             </div>
@@ -251,20 +260,20 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
             </div>
 
             {sortedExams.length === 0 ? (
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-center space-y-1.5">
-                <CalendarClock className="w-5 h-5 text-slate-400 dark:text-slate-500 mx-auto" />
-                <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                  Belum ada jadwal ujian yang diaktifkan
+              <div className="rounded-xl border border-slate-200 dark:border-[#AEC6E5]/18 bg-white/90 dark:bg-[#141046]/82 backdrop-blur-md p-6 text-center space-y-1.5">
+                <CalendarClock className="w-5 h-5 text-slate-400 dark:text-[#AEC6E5] mx-auto" />
+                <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                  Belum ada jadwal ujian aktif untuk hari ini
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Hubungi pengawas ruangan atau proktor jika ujian sudah dimulai.
+                  Jadwal yang ditampilkan hanya ujian yang berlangsung hari ini dan belum ditutup.
                 </p>
               </div>
             ) : (
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden">
+              <div className="rounded-xl border border-slate-200 dark:border-[#AEC6E5]/18 bg-white/90 dark:bg-[#141046]/82 backdrop-blur-md divide-y divide-slate-100 dark:divide-[#AEC6E5]/12 overflow-hidden">
                 {sortedExams.map((ex) => {
                   const examSession = normalizeExamSessionNumber(ex.session_number);
-                  const windowEval = evaluateExamScheduleWindow(ex);
+                  const windowEval = evaluateExamScheduleWindow(ex, nowMs);
                   const windowRange = formatExamWindowRange(ex.open_time, ex.close_time);
                   const isSelected = activeExamId === ex.id;
                   return (
@@ -274,8 +283,8 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
                       onClick={() => handlePickExamFromSchedule(ex)}
                       className={`w-full text-left px-4 py-3.5 flex items-center justify-between gap-4 transition-colors cursor-pointer ${
                         isSelected
-                          ? 'bg-indigo-50/70 dark:bg-indigo-950/35'
-                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                          ? 'bg-indigo-50/80 dark:bg-[#1C1DAB]/35'
+                          : 'hover:bg-slate-50 dark:hover:bg-[#1E0F75]/45'
                       }`}
                     >
                       <div className="min-w-0 space-y-1">
@@ -283,8 +292,8 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
                           <span
                             className={`font-semibold ${
                               examSession === 2
-                                ? 'text-amber-700 dark:text-amber-400'
-                                : 'text-indigo-700 dark:text-indigo-400'
+                                ? 'text-[#9A3A7A] dark:text-[#E793C6]'
+                                : 'text-indigo-700 dark:text-[#7BB4F0]'
                             }`}
                           >
                             {formatExamSessionLabel(examSession)}
@@ -373,12 +382,16 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
 
         {/* Right Column: Primary Login Card (Dominant Focal Anchor) */}
         <section className="lg:col-span-6 scroll-mt-24" id="login-peserta">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-6 sm:p-8 space-y-6">
-            <div className="space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-5">
+          <div className="relative overflow-hidden bg-white/92 dark:bg-[#141046]/88 backdrop-blur-md border border-slate-200 dark:border-[#AEC6E5]/18 rounded-2xl shadow-lg shadow-[#1E0F75]/6 dark:shadow-[#040212]/50 p-6 sm:p-8 space-y-6">
+            <div
+              className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1C1DAB] via-[#3785D8] to-[#E793C6]"
+              aria-hidden="true"
+            />
+            <div className="space-y-1.5 border-b border-slate-100 dark:border-[#AEC6E5]/12 pb-5">
               <h2 className="text-xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
                 Login Peserta Ujian
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-sm text-slate-600 dark:text-[#AEC6E5]">
                 Verifikasi identitas kartu peserta lalu pilih sesi dan mata pelajaran ujian Anda.
               </p>
             </div>
@@ -392,7 +405,7 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
                   Nomor Peserta
                 </label>
                 <div className="relative">
-                  <Hash className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Hash className="w-4 h-4 text-slate-400 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="exam_number"
                     name="exam_number"
@@ -401,7 +414,7 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
                     placeholder="Contoh: 2026-001"
                     value={examNumber}
                     onChange={(e) => setExamNumber(e.target.value)}
-                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm font-mono focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-colors"
+                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400 text-sm font-mono focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-colors"
                   />
                 </div>
               </div>
@@ -414,7 +427,7 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
                   Nama Lengkap Peserta
                 </label>
                 <div className="relative">
-                  <User className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <User className="w-4 h-4 text-slate-400 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="full_name"
                     name="full_name"
@@ -423,7 +436,7 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
                     placeholder="Masukkan nama sesuai kartu ujian"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-colors"
+                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400 text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-colors"
                   />
                 </div>
               </div>
@@ -442,7 +455,7 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
                     onClick={() => handleSelectSession(1)}
                     className={`py-2.5 px-3.5 rounded-lg text-sm font-semibold transition-all cursor-pointer flex items-center justify-between ${
                       selectedSession === 1
-                        ? 'bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 shadow-xs'
+                        ? 'bg-white dark:bg-[#1E0F75] text-indigo-700 dark:text-[#AEC6E5] shadow-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                     }`}
                   >
@@ -456,7 +469,7 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
                     onClick={() => handleSelectSession(2)}
                     className={`py-2.5 px-3.5 rounded-lg text-sm font-semibold transition-all cursor-pointer flex items-center justify-between ${
                       selectedSession === 2
-                        ? 'bg-white dark:bg-slate-800 text-amber-700 dark:text-amber-300 shadow-xs'
+                        ? 'bg-white dark:bg-[#1E0F75] text-[#9A3A7A] dark:text-[#E793C6] shadow-xs'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                     }`}
                   >
@@ -524,7 +537,7 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
                   sessionExams.length === 0 ||
                   selectedWindow?.status === 'upcoming'
                 }
-                className="w-full h-12 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
+                className="w-full h-12 px-5 rounded-xl nightsky-btn-primary disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold cursor-pointer inline-flex items-center justify-center gap-2"
               >
                 <span>
                   {loading
@@ -541,6 +554,8 @@ export const StudentLoginPage: React.FC<StudentLoginPageProps> = ({
           </div>
         </section>
       </main>
+
+      <GlobalFooter />
 
       {/* Error / Blocking Modal */}
       {errorModal.open && (

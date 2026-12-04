@@ -34,9 +34,9 @@ CREATE TABLE IF NOT EXISTS public.mata_pelajaran (
 -- 1.2 Pengaturan Institusi & Token Sesi Aktif (Sesi 1 & Sesi 2)
 CREATE TABLE IF NOT EXISTS public.institution_settings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  school_name TEXT NOT NULL DEFAULT 'CBT Sekolah / Madrasah',
+  school_name TEXT NOT NULL DEFAULT 'SDN Bangbayang I Kecamatan Lemahsugih',
   logo_url TEXT DEFAULT '',
-  academic_year TEXT NOT NULL DEFAULT '2025/2026',
+  academic_year TEXT NOT NULL DEFAULT '2026/2027',
   exam_event_name TEXT NOT NULL DEFAULT 'Sistem Ujian Berbasis Komputer',
   kkm_score INTEGER NOT NULL DEFAULT 75 CHECK (kkm_score BETWEEN 0 AND 100),
   admin_pin_hash TEXT,
@@ -192,9 +192,9 @@ INSERT INTO public.institution_settings (
   id, school_name, logo_url, academic_year, exam_event_name, kkm_score
 ) VALUES (
   '00000000-0000-4000-8000-000000000001',
-  'CBT Sekolah / Madrasah',
+  'SDN Bangbayang I Kecamatan Lemahsugih',
   '',
-  '2025/2026',
+  '2026/2027',
   'Sistem Ujian Berbasis Komputer',
   75
 )

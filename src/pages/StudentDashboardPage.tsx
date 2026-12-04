@@ -11,6 +11,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { startStudentExam } from '../lib/api';
+import { NightSkyBackdrop } from '../components/NightSkyBackdrop';
 import {
   formatExamSessionLabel,
   formatExamWindowRange,
@@ -65,22 +66,24 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="relative min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+      <NightSkyBackdrop variant="subtle" />
+
       {/* Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-slate-200 dark:border-[#AEC6E5]/15 bg-white/88 dark:bg-[#0D0930]/85 backdrop-blur-md">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
           <span className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-50 truncate">
             {institution.school_name}
           </span>
 
-          <span className="hidden md:block text-xs text-slate-500 dark:text-slate-400 truncate">
+          <span className="hidden md:block text-xs text-slate-500 dark:text-[#AEC6E5] truncate">
             {institution.exam_event_name} · {institution.academic_year}
           </span>
 
           <button
             type="button"
             onClick={onLogout}
-            className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#1E0F75]/80 dark:hover:bg-[#1C1DAB] text-xs font-semibold text-slate-700 dark:text-[#CBD8E8] inline-flex items-center gap-2 shrink-0 whitespace-nowrap transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Ganti Peserta</span>
@@ -88,15 +91,15 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-6 py-8 lg:py-12 space-y-8">
+      <main className="relative z-10 flex-1 max-w-5xl w-full mx-auto px-6 py-8 lg:py-12 space-y-8">
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+          <p className="text-xs font-medium text-indigo-700 dark:text-[#C08CE2]">
             Konfirmasi Identitas · Langkah 2 dari 2
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 tracking-tight text-balance">
             Dashboard Peserta Didik
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+          <p className="text-sm text-slate-600 dark:text-[#AEC6E5] max-w-2xl">
             Pastikan data diri dan mata pelajaran di bawah ini sudah benar, kemudian masukkan token
             aktif dari pengawas ruangan untuk memulai ujian.
           </p>
@@ -106,11 +109,11 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({
           {/* Left Card: Student Profile */}
           <section
             aria-label="Data Peserta Didik"
-            className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-6"
+            className="lg:col-span-6 bg-white/92 dark:bg-[#141046]/88 backdrop-blur-md border border-slate-200 dark:border-[#AEC6E5]/18 rounded-2xl p-6 flex flex-col justify-between gap-6"
           >
             <div className="space-y-5">
-              <div className="flex items-center gap-3.5 border-b border-slate-100 dark:border-slate-800 pb-4">
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/70 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+              <div className="flex items-center gap-3.5 border-b border-slate-100 dark:border-[#AEC6E5]/12 pb-4">
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-[#1E0F75]/80 border border-indigo-200 dark:border-[#3785D8]/45 flex items-center justify-center text-indigo-700 dark:text-[#7BB4F0] shrink-0">
                   <UserCheck className="w-5 h-5" />
                 </div>
                 <div>
@@ -169,11 +172,11 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({
           {/* Right Card: Exam Summary & Token Input */}
           <section
             aria-label="Konfirmasi Ujian dan Token"
-            className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between gap-6"
+            className="lg:col-span-6 bg-white/92 dark:bg-[#141046]/88 backdrop-blur-md border border-slate-200 dark:border-[#AEC6E5]/18 rounded-2xl p-6 flex flex-col justify-between gap-6"
           >
             <div className="space-y-5">
-              <div className="flex items-center gap-3.5 border-b border-slate-100 dark:border-slate-800 pb-4">
-                <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800/70 flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
+              <div className="flex items-center gap-3.5 border-b border-slate-100 dark:border-[#AEC6E5]/12 pb-4">
+                <div className="w-10 h-10 rounded-xl bg-[#F7EFFB] dark:bg-[#C08CE2]/15 border border-[#C08CE2]/45 dark:border-[#C08CE2]/35 flex items-center justify-center text-[#7A3EA8] dark:text-[#E793C6] shrink-0">
                   <BookOpenCheck className="w-5 h-5" />
                 </div>
                 <div>
@@ -192,8 +195,8 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({
                     <span
                       className={`font-semibold ${
                         examSession === 2
-                          ? 'text-amber-700 dark:text-amber-400'
-                          : 'text-indigo-700 dark:text-indigo-400'
+                          ? 'text-[#9A3A7A] dark:text-[#E793C6]'
+                          : 'text-indigo-700 dark:text-[#7BB4F0]'
                       }`}
                     >
                       {formatExamSessionLabel(examSession)}
@@ -255,7 +258,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({
                   Token {formatExamSessionLabel(examSession)}
                 </label>
                 <div className="relative">
-                  <KeyRound className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <KeyRound className="w-4 h-4 text-slate-400 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="exam_token_input"
                     name="exam_token"
@@ -265,7 +268,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({
                     placeholder="Contoh: A7K9P2"
                     value={token}
                     onChange={(e) => setToken(e.target.value.toUpperCase())}
-                    className="w-full h-12 pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-base font-mono font-bold tracking-[0.22em] uppercase focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-colors"
+                    className="w-full h-12 pl-10 pr-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-400 text-base font-mono font-bold tracking-[0.22em] uppercase focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-colors"
                   />
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -286,7 +289,7 @@ export const StudentDashboardPage: React.FC<StudentDashboardPageProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-12 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full h-12 px-5 rounded-xl nightsky-btn-primary disabled:opacity-50 text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Play className="w-4 h-4" />
                 <span>

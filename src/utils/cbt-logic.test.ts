@@ -12,6 +12,9 @@ import {
   filterExamsBySession,
   normalizeTimeHHMM,
   evaluateExamScheduleWindow,
+  formatDateYYYYMMDDInOffset,
+  isExamVisibleOnStudentLogin,
+  filterActiveTodayExams,
   formatExamWindowRange,
   formatRelativeSyncTime,
   calculateExamScore,
@@ -646,6 +649,47 @@ test('parseQuestionImportRows parses mixed PG and Essay/Uraian Excel rows with r
   assert.equal(valid[2].question_type, 'essay');
   assert.equal(valid[2].correct_answer, null);
   assert.match(valid[2].essay_reference_answer, /a\^2 \+ b\^2 = c\^2/);
+});
+
+test('filterActiveTodayExams shows only active exams scheduled for today that have not closed (WIB UTC+7)', () => {
+  // 2026-12-04 09:45 WIB === 2026-12-04T02:45:00Z
+  const nowWib0945 = Date.UTC(2026, 11, 4, 2, 45, 0);
+  assert.equal(formatDateYYYYMMDDInOffset(nowWib0945, 420), '2026-12-04');
+
+  // Verify midnight WIB rollover: 2026-12-03T17:05:00Z is already 2026-12-04 00:05 WIB
+  const justAfterWibMidnight = Date.UTC(2026, 11, 3, 17, 5, 0);
+  assert.equal(formatDateYYYYMMDDInOffset(justAfterWibMidnight, 420), '2026-12-04');
+
+  const sampleExams = [
+    // Past date (closed history like 2026-11-30) -> MUST HIDE
+    { id: 'past-closed', is_active: true, exam_date: '2026-11-30', open_time: '08:00', close_time: '09:30', tz_offset_minutes: 420 },
+    // Past date without explicit open/close window -> MUST HIDE
+    { id: 'past-unconstrained', is_active: true, exam_date: '2026-12-03', open_time: null, close_time: null, tz_offset_minutes: 420 },
+    // Future date -> MUST HIDE
+    { id: 'future', is_active: true, exam_date: '2026-12-05', open_time: '08:00', close_time: '09:30', tz_offset_minutes: 420 },
+    // Today, already closed at 09:30 (now is 09:45) -> MUST HIDE
+    { id: 'today-closed', is_active: true, exam_date: '2026-12-04', open_time: '08:00', close_time: '09:30', tz_offset_minutes: 420 },
+    // Today, inactive -> MUST HIDE
+    { id: 'today-inactive', is_active: false, exam_date: '2026-12-04', open_time: '09:00', close_time: '11:00', tz_offset_minutes: 420 },
+    // Today, currently open (09:00 - 11:00) -> SHOW
+    { id: 'today-open', is_active: true, exam_date: '2026-12-04', open_time: '09:00', close_time: '11:00', tz_offset_minutes: 420 },
+    // Today, upcoming Sesi 2 (10:00 - 11:30) -> SHOW
+    { id: 'today-upcoming', is_active: true, exam_date: '2026-12-04', open_time: '10:00', close_time: '11:30', tz_offset_minutes: 420 },
+    // Today, unconstrained (flexible time) -> SHOW
+    { id: 'today-flexible', is_active: true, exam_date: '2026-12-04', open_time: null, close_time: null, tz_offset_minutes: 420 },
+  ];
+
+  const visible = filterActiveTodayExams(sampleExams, nowWib0945);
+  assert.deepEqual(
+    visible.map((ex) => ex.id),
+    ['today-open', 'today-upcoming', 'today-flexible']
+  );
+
+  // At exact close edge (11:00:00 WIB), today-open is still visible; 1 minute later (11:01) it disappears
+  const atCloseEdge = Date.UTC(2026, 11, 4, 4, 0, 0);
+  const afterCloseEdge = Date.UTC(2026, 11, 4, 4, 1, 0);
+  assert.equal(isExamVisibleOnStudentLogin(sampleExams[5], atCloseEdge), true);
+  assert.equal(isExamVisibleOnStudentLogin(sampleExams[5], afterCloseEdge), false);
 });
 
 

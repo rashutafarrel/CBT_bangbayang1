@@ -165,6 +165,71 @@ export function evaluateExamScheduleWindow(
   };
 }
 
+export function formatDateYYYYMMDDInOffset(
+  nowMs: number = Date.now(),
+  tzOffsetMinutes: number = 420
+): string {
+  const safeOffset = Number.isFinite(tzOffsetMinutes) ? tzOffsetMinutes : 420;
+  const shifted = new Date(nowMs + safeOffset * 60_000);
+  const year = shifted.getUTCFullYear();
+  const month = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(shifted.getUTCDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Determines whether an exam should appear in "Jadwal Ujian Aktif Hari Ini" on the student login page.
+ * Only exams that are:
+ *  1) active (`is_active !== false`)
+ *  2) scheduled for TODAY in the exam's timezone (default WIB / UTC+7)
+ *  3) NOT already closed (`evaluateExamScheduleWindow.status !== 'closed'`)
+ * are shown. Historical past exams, future-date exams, and exams whose close_time has passed are excluded.
+ */
+export function isExamVisibleOnStudentLogin(
+  exam: {
+    is_active?: boolean;
+    exam_date?: string | null;
+    open_time?: string | null;
+    close_time?: string | null;
+    tz_offset_minutes?: number | null;
+  },
+  nowMs: number = Date.now()
+): boolean {
+  if (exam.is_active === false) return false;
+  const examDate = typeof exam.exam_date === 'string' ? exam.exam_date.trim() : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(examDate)) return false;
+
+  const tzOffset =
+    typeof exam.tz_offset_minutes === 'number' && Number.isFinite(exam.tz_offset_minutes)
+      ? exam.tz_offset_minutes
+      : 420;
+  const todayStr = formatDateYYYYMMDDInOffset(nowMs, tzOffset);
+  if (examDate !== todayStr) return false;
+
+  const windowEval = evaluateExamScheduleWindow(
+    {
+      exam_date: examDate,
+      open_time: exam.open_time,
+      close_time: exam.close_time,
+      tz_offset_minutes: tzOffset,
+    },
+    nowMs
+  );
+  return windowEval.status !== 'closed';
+}
+
+export function filterActiveTodayExams<
+  T extends {
+    is_active?: boolean;
+    exam_date?: string | null;
+    open_time?: string | null;
+    close_time?: string | null;
+    tz_offset_minutes?: number | null;
+  },
+>(exams: T[], nowMs: number = Date.now()): T[] {
+  return exams.filter((exam) => isExamVisibleOnStudentLogin(exam, nowMs));
+}
+
 export function formatExamWindowRange(
   openTime?: string | null,
   closeTime?: string | null

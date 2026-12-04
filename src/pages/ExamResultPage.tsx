@@ -1,6 +1,7 @@
 import React from 'react';
 import { Award, CheckCircle2, Clock, FileDown, LogOut, Printer, ShieldAlert, XCircle } from 'lucide-react';
 import { exportStudentReceiptPDF } from '../lib/export-utils';
+import { NightSkyBackdrop } from '../components/NightSkyBackdrop';
 import { formatExamSessionLabel } from '../utils/cbt-logic';
 import type {
   Exam,
@@ -48,12 +49,17 @@ export const ExamResultPage: React.FC<ExamResultPageProps> = ({
   const hasPendingEssays = essayTotal > 0 && essayStatus === 'pending';
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center p-6">
-      <div className="max-w-2xl w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-6 sm:p-8 space-y-6 print-only-card">
+    <div className="relative min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center p-6">
+      <NightSkyBackdrop variant="subtle" />
+      <div className="relative z-10 overflow-hidden max-w-2xl w-full bg-white/94 dark:bg-[#141046]/90 backdrop-blur-md border border-slate-200 dark:border-[#AEC6E5]/18 rounded-2xl shadow-lg shadow-[#1E0F75]/6 dark:shadow-[#040212]/50 p-6 sm:p-8 space-y-6 print-only-card">
+        <div
+          className="no-print absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1C1DAB] via-[#3785D8] to-[#E793C6]"
+          aria-hidden="true"
+        />
         {/* Header */}
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-[#AEC6E5]/12 pb-5">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
+            <p className="text-xs font-medium text-indigo-700 dark:text-[#C08CE2]">
               {institution.exam_event_name} · {institution.academic_year}
             </p>
             <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-50 tracking-tight">
@@ -289,7 +295,7 @@ export const ExamResultPage: React.FC<ExamResultPageProps> = ({
                     kkmScore: effectiveKkm,
                   })
                 }
-                className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-sm font-semibold text-white inline-flex items-center gap-2 transition-colors cursor-pointer"
+                className="px-4 py-2.5 rounded-xl nightsky-btn-primary text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
               >
                 <FileDown className="w-4 h-4" />
                 <span>Unduh PDF</span>

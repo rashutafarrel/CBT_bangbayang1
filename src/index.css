@@ -1,9 +1,66 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Night Sky Palette Tokens
+ * #1E0F75 Deep Midnight Indigo
+ * #1C1DAB Royal Cobalt Indigo
+ * #3785D8 Cerulean Sky Blue
+ * #AEC6E5 Soft Periwinkle Ice
+ * #C08CE2 Twilight Lavender
+ * #E793C6 Nebula Rose Pink
+ * #EBB2C3 Blush Dawn Pink
+ * #CBD8E8 Starlight Mist
+ */
+@theme {
+  /* Cosmic Starlight & Midnight Neutrals */
+  --color-slate-50: #f4f7fc;
+  --color-slate-100: #e8eff8;
+  --color-slate-200: #cbd8e8;
+  --color-slate-300: #aec6e5;
+  --color-slate-400: #8fa8cf;
+  --color-slate-500: #5b6b94;
+  --color-slate-600: #3d4973;
+  --color-slate-700: #2e2d6e;
+  --color-slate-800: #231e5c;
+  --color-slate-900: #141046;
+  --color-slate-950: #0a0724;
+
+  /* Royal Cobalt, Cerulean Sky & Twilight Lavender Brand Scale */
+  --color-indigo-50: #eef4fc;
+  --color-indigo-100: #dce8f8;
+  --color-indigo-200: #aec6e5;
+  --color-indigo-300: #c08ce2;
+  --color-indigo-400: #7bb4f0;
+  --color-indigo-500: #3785d8;
+  --color-indigo-600: #2b59c8;
+  --color-indigo-700: #1c1dab;
+  --color-indigo-800: #1e0f75;
+  --color-indigo-900: #170c5c;
+  --color-indigo-950: #120947;
+
+  /* Named Night Sky Accent Tokens */
+  --color-night-midnight: #1e0f75;
+  --color-night-cobalt: #1c1dab;
+  --color-night-cerulean: #3785d8;
+  --color-night-periwinkle: #aec6e5;
+  --color-night-lavender: #c08ce2;
+  --color-night-rose: #e793c6;
+  --color-night-blush: #ebb2c3;
+  --color-night-mist: #cbd8e8;
+}
+
 @layer base {
   :root {
     color-scheme: light;
+    --nightsky-midnight: #1e0f75;
+    --nightsky-cobalt: #1c1dab;
+    --nightsky-cerulean: #3785d8;
+    --nightsky-periwinkle: #aec6e5;
+    --nightsky-lavender: #c08ce2;
+    --nightsky-rose: #e793c6;
+    --nightsky-blush: #ebb2c3;
+    --nightsky-mist: #cbd8e8;
   }
 
   html.dark {
@@ -18,15 +75,15 @@
   body {
     margin: 0;
     min-width: 320px;
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #f4f7fc;
+    color: #141046;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   html.dark body {
-    background-color: #020617;
-    color: #f1f5f9;
+    background-color: #0a0724;
+    color: #f4f7fc;
   }
 
   code,
@@ -46,7 +103,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #4f46e5;
+    outline: 2px solid #3785d8;
     outline-offset: 2px;
   }
 
@@ -55,6 +112,59 @@
   html.dark textarea {
     color-scheme: dark;
   }
+}
+
+/* Signature Night Sky Interactive CTA & Twilight Accents */
+.nightsky-btn-primary {
+  background-image: linear-gradient(135deg, #1c1dab 0%, #2b59c8 52%, #3785d8 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 22px -10px rgba(55, 133, 216, 0.55);
+  transition: filter 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.nightsky-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 26px -10px rgba(192, 140, 226, 0.5);
+}
+
+.nightsky-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Pinpoint starfield layers rendered purely via CSS radial-gradients */
+.nightsky-stars-far {
+  background-image:
+    radial-gradient(1px 1px at 7% 12%, rgba(203, 216, 232, 0.85) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 18% 28%, rgba(174, 198, 229, 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 26% 9%, rgba(235, 178, 195, 0.75) 50%, transparent 100%),
+    radial-gradient(1px 1px at 34% 42%, rgba(203, 216, 232, 0.65) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 44% 18%, rgba(203, 216, 232, 0.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 56% 11%, rgba(192, 140, 226, 0.8) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 67% 26%, rgba(203, 216, 232, 0.8) 50%, transparent 100%),
+    radial-gradient(1px 1px at 76% 15%, rgba(231, 147, 198, 0.7) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 84% 33%, rgba(203, 216, 232, 0.85) 50%, transparent 100%),
+    radial-gradient(1px 1px at 92% 19%, rgba(174, 198, 229, 0.75) 50%, transparent 100%),
+    radial-gradient(1px 1px at 13% 64%, rgba(203, 216, 232, 0.6) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 29% 73%, rgba(235, 178, 195, 0.65) 50%, transparent 100%),
+    radial-gradient(1px 1px at 49% 61%, rgba(174, 198, 229, 0.6) 50%, transparent 100%),
+    radial-gradient(1.3px 1.3px at 63% 78%, rgba(203, 216, 232, 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 79% 68%, rgba(192, 140, 226, 0.65) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 91% 57%, rgba(203, 216, 232, 0.75) 50%, transparent 100%);
+  background-size: 460px 360px;
+}
+
+.nightsky-stars-near {
+  background-image:
+    radial-gradient(1.5px 1.5px at 11% 22%, rgba(255, 255, 255, 0.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 24% 49%, rgba(203, 216, 232, 0.7) 50%, transparent 100%),
+    radial-gradient(1.6px 1.6px at 39% 31%, rgba(235, 178, 195, 0.8) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 53% 44%, rgba(174, 198, 229, 0.75) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 72% 21%, rgba(255, 255, 255, 0.85) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 88% 41%, rgba(192, 140, 226, 0.75) 50%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 17% 84%, rgba(203, 216, 232, 0.65) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 59% 88%, rgba(231, 147, 198, 0.65) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 82% 81%, rgba(203, 216, 232, 0.7) 50%, transparent 100%);
+  background-size: 620px 520px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -82,7 +192,7 @@
   padding: 0.25rem 0;
 }
 
-/* Custom subtle scrollbars */
+/* Custom subtle Night Sky scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -91,17 +201,17 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #aec6e5;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #3785d8;
 }
 html.dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #2e2d6e;
 }
 html.dark ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #3785d8;
 }
 
 @media print {
@@ -115,7 +225,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   .print-only-card {
     background: #ffffff !important;
     color: #000000 !important;
-    border: 1px solid #cbd5e1 !important;
+    border: 1px solid #cbd8e8 !important;
     box-shadow: none !important;
   }
 }
@@ -125,7 +235,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   min-height: 210mm;
   padding: 8mm;
   margin: 0 auto;
-  background: #e2e8f0;
+  background: #e8eff8;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   grid-template-rows: repeat(3, 1fr);
@@ -144,8 +254,8 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   min-height: 56mm;
   overflow: hidden;
   background: #ffffff;
-  color: #0f172a;
-  border: 1px dashed #64748b;
+  color: #141046;
+  border: 1px dashed #5b6b94;
   border-radius: 3mm;
   padding: 9mm 6mm 8mm;
   box-sizing: border-box;
@@ -161,7 +271,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   left: 0;
   width: 100%;
   height: 6mm;
-  background: #172554;
+  background: linear-gradient(90deg, #1e0f75 0%, #1c1dab 60%, #3785d8 100%);
 }
 
 .exam-card-bottom-accent {
@@ -171,7 +281,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   left: 0;
   width: 100%;
   height: 6mm;
-  background: #172554;
+  background: linear-gradient(90deg, #1e0f75 0%, #1c1dab 60%, #3785d8 100%);
 }
 
 .exam-card-header {
@@ -181,7 +291,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   align-items: center;
   gap: 4mm;
   padding-top: 2mm;
-  border-bottom: 0.3mm solid #cbd5e1;
+  border-bottom: 0.3mm solid #cbd8e8;
   padding-bottom: 2mm;
 }
 
@@ -195,19 +305,19 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 
 .exam-card-logo {
   border-radius: 50%;
-  border: 0.8mm solid #1e3a8a;
+  border: 0.8mm solid #1c1dab;
   background: #ffffff;
   padding: 1mm;
 }
 
 .exam-card-logo-placeholder {
   border-radius: 50%;
-  border: 0.8mm solid #1e3a8a;
-  background: #dbeafe;
+  border: 0.8mm solid #1c1dab;
+  background: #eef4fc;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #1e3a8a;
+  color: #1e0f75;
   font-size: 17pt;
   font-weight: 800;
 }
@@ -218,14 +328,14 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 
 .exam-card-school {
   margin: 0;
-  color: #1e3a8a;
+  color: #1c1dab;
   font-size: 8.5pt;
   font-weight: 700;
 }
 
 .exam-card h2 {
   margin: 0.5mm 0 0;
-  color: #172554;
+  color: #1e0f75;
   font-size: 13pt;
   line-height: 1.1;
   letter-spacing: 0.01em;
@@ -234,7 +344,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 
 .exam-card-event {
   margin: 1.2mm 0 0;
-  color: #334155;
+  color: #3d4973;
   font-size: 7.5pt;
 }
 
@@ -259,7 +369,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 0.8mm solid #1e3a8a;
+  border: 0.8mm solid #1c1dab;
   border-radius: 50%;
   background: #ffffff;
   padding: 2mm;
@@ -299,14 +409,14 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   font-size: 8pt;
   font-weight: 600;
   padding-bottom: 0.8mm;
-  border-bottom: 0.3mm dotted #334155;
+  border-bottom: 0.3mm dotted #3d4973;
   white-space: nowrap;
 }
 
 .exam-card-scan {
   width: auto;
   margin: 1.5mm 0 0;
-  color: #475569;
+  color: #5b6b94;
   font-size: 5.5pt;
   line-height: 1.2;
   text-align: center;

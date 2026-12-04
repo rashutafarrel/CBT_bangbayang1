@@ -25,6 +25,8 @@ import { getSupabase, SupabaseConfigError, type PagesContext } from '../_lib/sup
 import {
   ddmmyyyyToIsoDate,
   evaluateExamScheduleWindow,
+  filterActiveTodayExams,
+  formatDateYYYYMMDDInOffset,
   formatExamSessionLabel,
   formatRelativeSyncTime,
   isoDateToDDMMYYYY,
@@ -143,12 +145,42 @@ type InstitutionRow = InstitutionSettings & {
   session_2_token_updated_at?: string | null;
 };
 
+const DEFAULT_SCHOOL_NAME = 'SDN Bangbayang I Kecamatan Lemahsugih';
+const DEFAULT_ACADEMIC_YEAR = '2026/2027';
+const LEGACY_PLACEHOLDER_SCHOOL_NAMES = new Set([
+  'cbt',
+  'madrasah cbt',
+  'cbt sekolah / madrasah',
+  'mtsn 1 model nusantara',
+]);
+
 async function getInstitution(client: ReturnType<typeof getSupabase>): Promise<InstitutionRow> {
   const data = await checked(
     client.from('institution_settings').select('*').eq('id', INSTITUTION_ID).maybeSingle()
   );
   if (!data) throw new Error('Data institution_settings belum tersedia. Jalankan SQL Supabase dari repository.');
-  return data as InstitutionRow;
+  const row = data as InstitutionRow;
+  const patch: Record<string, string> = {};
+  if (LEGACY_PLACEHOLDER_SCHOOL_NAMES.has(String(row.school_name || '').trim().toLowerCase())) {
+    patch.school_name = DEFAULT_SCHOOL_NAME;
+  }
+  if (String(row.academic_year || '').trim() === '2025/2026') {
+    patch.academic_year = DEFAULT_ACADEMIC_YEAR;
+  }
+  if (Object.keys(patch).length > 0) {
+    patch.updated_at = new Date().toISOString();
+    const updated = await client
+      .from('institution_settings')
+      .update(patch)
+      .eq('id', INSTITUTION_ID)
+      .select('*')
+      .maybeSingle();
+    if (!updated.error && updated.data) {
+      return updated.data as InstitutionRow;
+    }
+    return { ...row, ...patch };
+  }
+  return row;
 }
 
 function publicInstitution(institution: InstitutionRow): InstitutionSettings {
@@ -1505,17 +1537,20 @@ export async function onRequest(context: PagesContext): Promise<Response> {
         const key = question.mata_pelajaran_id ? `s:${question.mata_pelajaran_id}` : `e:${question.exam_id}`;
         counts.set(key, (counts.get(key) || 0) + 1);
       }
+      const nowMs = Date.now();
+      const visibleExams = filterActiveTodayExams(
+        exams.map((exam: Exam) => ({
+          ...safeExam(
+            exam,
+            counts.get(exam.mata_pelajaran_id ? `s:${exam.mata_pelajaran_id}` : `e:${exam.id}`) || 0
+          ),
+          subject_code: exam.mata_pelajaran_id ? subjectCodes.get(Number(exam.mata_pelajaran_id)) || '' : '',
+        })),
+        nowMs
+      );
       return json({
         institution: publicInstitution(institution),
-        exams: sortExamsBySession(
-          exams.map((exam: Exam) => ({
-            ...safeExam(
-              exam,
-              counts.get(exam.mata_pelajaran_id ? `s:${exam.mata_pelajaran_id}` : `e:${exam.id}`) || 0
-            ),
-            subject_code: exam.mata_pelajaran_id ? subjectCodes.get(Number(exam.mata_pelajaran_id)) || '' : '',
-          }))
-        ),
+        exams: sortExamsBySession(visibleExams),
       });
     }
 
@@ -1614,7 +1649,34 @@ export async function onRequest(context: PagesContext): Promise<Response> {
           message: 'Maaf Anda sudah mengikuti ujian ini. Jika ingin mengulang, silakan hubungi admin',
         }, 409);
       }
-      const scheduleWindow = evaluateExamScheduleWindow(exam);
+      const nowMs = Date.now();
+      const examTzOffset =
+        typeof exam.tz_offset_minutes === 'number' && Number.isFinite(exam.tz_offset_minutes)
+          ? exam.tz_offset_minutes
+          : 420;
+      const todayInExamTz = formatDateYYYYMMDDInOffset(nowMs, examTzOffset);
+      const examDateStr = String(exam.exam_date || '').trim();
+      if (!session && examDateStr && examDateStr < todayInExamTz) {
+        return json(
+          {
+            code: 'SCHEDULE_CLOSED',
+            title: 'Jadwal Ujian Sudah Terlewat',
+            message: `Jadwal ujian ini berlangsung pada ${examDateStr} dan sudah ditutup.`,
+          },
+          403
+        );
+      }
+      if (!session && examDateStr && examDateStr > todayInExamTz) {
+        return json(
+          {
+            code: 'SCHEDULE_NOT_OPEN',
+            title: 'Ujian Belum Dibuka',
+            message: `Jadwal ujian ini dijadwalkan pada ${examDateStr}.`,
+          },
+          403
+        );
+      }
+      const scheduleWindow = evaluateExamScheduleWindow(exam, nowMs);
       if (scheduleWindow.status === 'upcoming') {
         return json(
           {
@@ -3219,9 +3281,9 @@ export async function onRequest(context: PagesContext): Promise<Response> {
         return json({
           institution: {
             id: INSTITUTION_ID,
-            school_name: 'CBT',
+            school_name: DEFAULT_SCHOOL_NAME,
             logo_url: '',
-            academic_year: '2025/2026',
+            academic_year: DEFAULT_ACADEMIC_YEAR,
             exam_event_name: 'Sistem Ujian Berbasis Komputer',
             kkm_score: 75,
           },
