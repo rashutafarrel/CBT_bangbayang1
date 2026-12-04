@@ -46,6 +46,7 @@ export const AdminParticipantsTab: React.FC<AdminParticipantsTabProps> = ({
   const [className, setClassName] = useState('IX-A');
   const [birthPlace, setBirthPlace] = useState('');
   const [birthDate, setBirthDate] = useState('');
+  const [editingIsActive, setEditingIsActive] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: 'ok' | 'err';
@@ -112,6 +113,7 @@ export const AdminParticipantsTab: React.FC<AdminParticipantsTabProps> = ({
     setClassName('IX-A');
     setBirthPlace('');
     setBirthDate('');
+    setEditingIsActive(true);
   };
 
   const startEdit = (p: Participant) => {
@@ -122,6 +124,7 @@ export const AdminParticipantsTab: React.FC<AdminParticipantsTabProps> = ({
     setClassName(p.class_name);
     setBirthPlace(p.birth_place || '');
     setBirthDate(p.birth_date || '');
+    setEditingIsActive(Boolean(p.is_active));
   };
 
   const handleSaveSingle = async (e: React.FormEvent) => {
@@ -152,7 +155,7 @@ export const AdminParticipantsTab: React.FC<AdminParticipantsTabProps> = ({
         class_name: className.trim() || 'Umum',
         birth_place: birthPlace.trim(),
         birth_date: normalizedDate,
-        is_active: true,
+        is_active: editingId ? editingIsActive : true,
       };
 
       if (editingId) {

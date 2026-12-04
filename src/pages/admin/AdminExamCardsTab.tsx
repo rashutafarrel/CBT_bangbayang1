@@ -7,7 +7,7 @@ function getDefaultPortalUrl(): string {
   if (typeof window !== 'undefined' && window.location?.origin) {
     return window.location.origin;
   }
-  return 'https://smpikhb.my.id';
+  return '';
 }
 
 interface AdminExamCardsTabProps {

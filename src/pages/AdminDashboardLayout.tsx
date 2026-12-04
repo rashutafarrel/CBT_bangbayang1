@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  AlertCircle,
   BarChart3,
   BookOpen,
   BookOpenCheck,
@@ -88,19 +89,24 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
   const [selectedQuestionSubjectId, setSelectedQuestionSubjectId] = useState<number | null>(null);
   const [overview, setOverview] = useState<AdminOverviewData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [subjects, setSubjects] = useState<Subject[]>([]);
 
   const loadOverview = useCallback(async () => {
+    setLoadError(null);
     try {
       const [res, subjectList] = await Promise.all([fetchAdminOverview(), fetchSubjects()]);
       setOverview(res);
       setSubjects(subjectList);
     } catch (err) {
-      if ((err as Error).message === 'UNAUTHORIZED') {
+      const msg = (err as Error).message || 'Gagal memuat data dashboard proktor.';
+      if (msg === 'UNAUTHORIZED') {
         onUnauthorized();
+        return;
       }
+      setLoadError(msg);
     } finally {
       setLoading(false);
     }
@@ -289,7 +295,7 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
         </header>
 
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 max-w-6xl w-full mx-auto">
-          {loading || !overview ? (
+          {loading && !overview ? (
             <div className="space-y-6">
               <div className="space-y-2">
                 <div className="h-7 w-72 bg-slate-200/80 dark:bg-slate-800 rounded-lg animate-pulse" />
@@ -304,6 +310,43 @@ export const AdminDashboardLayout: React.FC<AdminDashboardLayoutProps> = ({
                 ))}
               </div>
               <div className="h-72 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl animate-pulse" />
+            </div>
+          ) : !overview ? (
+            <div
+              role="alert"
+              className="max-w-lg mx-auto my-12 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-500/30 rounded-2xl p-6 text-center space-y-4"
+            >
+              <div className="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+                <AlertCircle className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+                  Gagal Memuat Dashboard Proktor
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                  {loadError || 'Terjadi kendala saat mengambil data dari server.'}
+                </p>
+              </div>
+              <div className="flex items-center justify-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoading(true);
+                    void loadOverview();
+                  }}
+                  className="h-9 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Coba Muat Ulang</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="h-9 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium cursor-pointer"
+                >
+                  Keluar
+                </button>
+              </div>
             </div>
           ) : (
             <>

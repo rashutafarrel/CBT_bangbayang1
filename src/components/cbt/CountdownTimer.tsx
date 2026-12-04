@@ -39,6 +39,9 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
     if (clampedServer < currentEstimated || Math.abs(clampedServer - currentEstimated) > 2) {
       deadlineMsRef.current = Date.now() + clampedServer * 1000;
       lastReportedRef.current = clampedServer;
+      if (clampedServer > 0) {
+        firedRef.current = false;
+      }
       setSecondsLeft(clampedServer);
       onTickRef.current?.(clampedServer);
       if (clampedServer === 0 && !firedRef.current) {

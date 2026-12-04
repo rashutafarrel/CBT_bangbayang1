@@ -189,7 +189,7 @@ export const ExamResultPage: React.FC<ExamResultPageProps> = ({
                   data-testid="final-score-value"
                   className="text-5xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-50 mt-1"
                 >
-                  {result.final_score.toFixed(0)}
+                  {Number(result.final_score).toFixed(2).replace(/\.?0+$/, '')}
                 </p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 tabular-nums">
                   Standar Ketuntasan Minimal (KKM): {effectiveKkm}

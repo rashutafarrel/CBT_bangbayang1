@@ -299,6 +299,7 @@ DECLARE
   v_max_num INTEGER := 0;
   v_inserted INTEGER := 0;
   v_total INTEGER := 0;
+  v_q_type TEXT;
   v_q_text TEXT;
   v_img_url TEXT;
   v_opt_a TEXT;
@@ -310,6 +311,7 @@ DECLARE
   v_opt_c_img TEXT;
   v_opt_d_img TEXT;
   v_key TEXT;
+  v_rubric TEXT;
   v_weight NUMERIC(6, 2);
 BEGIN
   IF p_mode NOT IN ('append', 'replace') THEN
@@ -336,32 +338,41 @@ BEGIN
 
   FOR v_item IN SELECT * FROM jsonb_array_elements(p_questions)
   LOOP
+    v_q_type := LOWER(COALESCE(BTRIM(v_item->>'question_type'), 'multiple_choice'));
+    IF v_q_type IN ('essay', 'uraian', 'esai', 'isian') THEN
+      v_q_type := 'essay';
+    ELSE
+      v_q_type := 'multiple_choice';
+    END IF;
     v_q_text := COALESCE(BTRIM(v_item->>'question_text'), '');
     v_img_url := COALESCE(BTRIM(v_item->>'image_url'), '');
-    v_opt_a := COALESCE(BTRIM(v_item->>'option_a'), '');
-    v_opt_b := COALESCE(BTRIM(v_item->>'option_b'), '');
-    v_opt_c := COALESCE(BTRIM(v_item->>'option_c'), '');
-    v_opt_d := COALESCE(BTRIM(v_item->>'option_d'), '');
-    v_opt_a_img := COALESCE(BTRIM(v_item->>'option_a_image'), '');
-    v_opt_b_img := COALESCE(BTRIM(v_item->>'option_b_image'), '');
-    v_opt_c_img := COALESCE(BTRIM(v_item->>'option_c_image'), '');
-    v_opt_d_img := COALESCE(BTRIM(v_item->>'option_d_image'), '');
-    v_key := UPPER(COALESCE(BTRIM(v_item->>'correct_answer'), ''));
+    v_opt_a := CASE WHEN v_q_type = 'essay' THEN '' ELSE COALESCE(BTRIM(v_item->>'option_a'), '') END;
+    v_opt_b := CASE WHEN v_q_type = 'essay' THEN '' ELSE COALESCE(BTRIM(v_item->>'option_b'), '') END;
+    v_opt_c := CASE WHEN v_q_type = 'essay' THEN '' ELSE COALESCE(BTRIM(v_item->>'option_c'), '') END;
+    v_opt_d := CASE WHEN v_q_type = 'essay' THEN '' ELSE COALESCE(BTRIM(v_item->>'option_d'), '') END;
+    v_opt_a_img := CASE WHEN v_q_type = 'essay' THEN '' ELSE COALESCE(BTRIM(v_item->>'option_a_image'), '') END;
+    v_opt_b_img := CASE WHEN v_q_type = 'essay' THEN '' ELSE COALESCE(BTRIM(v_item->>'option_b_image'), '') END;
+    v_opt_c_img := CASE WHEN v_q_type = 'essay' THEN '' ELSE COALESCE(BTRIM(v_item->>'option_c_image'), '') END;
+    v_opt_d_img := CASE WHEN v_q_type = 'essay' THEN '' ELSE COALESCE(BTRIM(v_item->>'option_d_image'), '') END;
+    v_key := CASE WHEN v_q_type = 'essay' THEN NULL ELSE UPPER(COALESCE(BTRIM(v_item->>'correct_answer'), '')) END;
+    v_rubric := CASE WHEN v_q_type = 'essay' THEN COALESCE(BTRIM(v_item->>'essay_reference_answer'), '') ELSE '' END;
     v_weight := GREATEST(COALESCE((v_item->>'score_weight')::NUMERIC(6, 2), 1.0), 0.5);
 
     IF v_q_text = '' AND v_img_url = '' THEN
       RAISE EXCEPTION 'Pertanyaan dan gambar soal tidak boleh keduanya kosong';
     END IF;
 
-    IF (v_opt_a = '' AND v_opt_a_img = '')
-      OR (v_opt_b = '' AND v_opt_b_img = '')
-      OR (v_opt_c = '' AND v_opt_c_img = '')
-      OR (v_opt_d = '' AND v_opt_d_img = '') THEN
-      RAISE EXCEPTION 'Setiap opsi A-D wajib memiliki teks jawaban atau gambar';
-    END IF;
+    IF v_q_type = 'multiple_choice' THEN
+      IF (v_opt_a = '' AND v_opt_a_img = '')
+        OR (v_opt_b = '' AND v_opt_b_img = '')
+        OR (v_opt_c = '' AND v_opt_c_img = '')
+        OR (v_opt_d = '' AND v_opt_d_img = '') THEN
+        RAISE EXCEPTION 'Setiap opsi A-D wajib memiliki teks jawaban atau gambar';
+      END IF;
 
-    IF v_key NOT IN ('A', 'B', 'C', 'D') THEN
-      RAISE EXCEPTION 'Kunci jawaban % harus berupa huruf A, B, C, atau D', v_key;
+      IF v_key NOT IN ('A', 'B', 'C', 'D') THEN
+        RAISE EXCEPTION 'Kunci jawaban % harus berupa huruf A, B, C, atau D', v_key;
+      END IF;
     END IF;
 
     v_num := COALESCE(NULLIF(v_item->>'question_number', '')::INTEGER, v_max_num + 1);
@@ -376,6 +387,7 @@ BEGIN
 
     INSERT INTO public.questions (
       exam_id,
+      question_type,
       question_number,
       question_text,
       image_url,
@@ -388,9 +400,11 @@ BEGIN
       option_c_image,
       option_d_image,
       correct_answer,
+      essay_reference_answer,
       score_weight
     ) VALUES (
       p_exam_id,
+      v_q_type,
       v_num,
       v_q_text,
       v_img_url,
@@ -403,6 +417,7 @@ BEGIN
       v_opt_c_img,
       v_opt_d_img,
       v_key,
+      v_rubric,
       v_weight
     );
 

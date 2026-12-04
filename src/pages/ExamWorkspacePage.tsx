@@ -216,12 +216,14 @@ export const ExamWorkspacePage: React.FC<ExamWorkspacePageProps> = ({
 
   const handleViolationRecorded = useCallback(
     async (newCount: number, forceSubmit: boolean) => {
+      const dirtyAnswers = forceSubmit ? engineRef.current?.getDirtyPayload() || [] : undefined;
       try {
         const res = await reportViolation(
           {
             session_id: session.id,
             violations_count: newCount,
             force_submit: forceSubmit,
+            answers: dirtyAnswers && dirtyAnswers.length > 0 ? dirtyAnswers : undefined,
           },
           session_token
         );
@@ -437,6 +439,29 @@ export const ExamWorkspacePage: React.FC<ExamWorkspacePageProps> = ({
           </div>
         </div>
       </header>
+
+      {/* Visible Retry Banner if Auto-Submit (Time-Up / Anti-Cheat) Fails */}
+      {submitError && !confirmSubmitOpen && (
+        <div
+          role="alert"
+          className="max-w-7xl w-full mx-auto px-4 lg:px-6 pt-4"
+        >
+          <div className="rounded-xl border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/15 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5 text-xs sm:text-sm text-rose-800 dark:text-rose-200">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+              <span>{submitError}</span>
+            </div>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => void handleFinalizeSubmit(antiCheat.violationsCount >= 3)}
+              className="h-9 px-3.5 rounded-lg bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+            >
+              {submitting ? 'Mengirim...' : 'Kirim Ulang Jawaban'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Workspace Body: Left Navigator + Center Question Sheet */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 lg:px-6 py-6 flex flex-col lg:flex-row gap-6 items-start">

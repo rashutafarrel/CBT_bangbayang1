@@ -50,9 +50,10 @@ export async function verifyAdminPin(
   storedHash: string | null | undefined,
   env: CloudflareBindings
 ): Promise<boolean> {
-  const expected = storedHash || (env.ADMIN_PIN || '').trim();
-  if (!expected || pin.length < 4) return false;
-  const candidate = storedHash ? await hashAdminPin(pin, env) : pin;
+  const rawExpected = storedHash || (env.ADMIN_PIN || '').trim();
+  if (!rawExpected || pin.length < 4) return false;
+  const candidate = await hashAdminPin(pin, env);
+  const expected = storedHash ? storedHash : await hashAdminPin(rawExpected, env);
   const a = new TextEncoder().encode(candidate);
   const b = new TextEncoder().encode(expected);
   if (a.length !== b.length) return false;
@@ -89,6 +90,12 @@ export function isAllowedAdminOrigin(request: Request): boolean {
   }
 }
 
+function cookieSecurityAttributes(request?: Request): string {
+  return isSecureRequest(request)
+    ? '; Secure; SameSite=None; Partitioned'
+    : '; SameSite=Lax';
+}
+
 export async function createAdminCookie(
   env: CloudflareBindings,
   request?: Request
@@ -98,8 +105,7 @@ export async function createAdminCookie(
     new TextEncoder().encode(JSON.stringify({ exp: expiresAt, sub: 'admin' }))
   );
   const signature = bytesToBase64Url(await hmac(sessionSecret(env), `admin-session:${payload}`));
-  const secureFlag = isSecureRequest(request) ? '; Secure' : '';
-  return `${COOKIE_NAME}=${payload}.${signature}; Path=/api/admin; Max-Age=${SESSION_SECONDS}; HttpOnly${secureFlag}; SameSite=Strict`;
+  return `${COOKIE_NAME}=${payload}.${signature}; Path=/api/admin; Max-Age=${SESSION_SECONDS}; HttpOnly${cookieSecurityAttributes(request)}`;
 }
 
 export async function hasAdminSession(request: Request, env: CloudflareBindings): Promise<boolean> {
@@ -136,6 +142,5 @@ export async function hasAdminSession(request: Request, env: CloudflareBindings)
 }
 
 export function clearAdminCookie(request?: Request): string {
-  const secureFlag = isSecureRequest(request) ? '; Secure' : '';
-  return `${COOKIE_NAME}=; Path=/api/admin; Max-Age=0; HttpOnly${secureFlag}; SameSite=Strict`;
+  return `${COOKIE_NAME}=; Path=/api/admin; Max-Age=0; HttpOnly${cookieSecurityAttributes(request)}`;
 }

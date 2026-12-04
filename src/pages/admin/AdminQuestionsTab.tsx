@@ -152,14 +152,19 @@ export const AdminQuestionsTab: React.FC<AdminQuestionsTabProps> = ({
     label: string
   ) => {
     if (!file) return;
-    const reader = new FileReader();
-    const dataUrl = await new Promise<string>((resolve, reject) => {
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = () => reject(new Error('Gagal membaca gambar'));
-      reader.readAsDataURL(file);
-    });
-    const url = await uploadAdminImage(label, dataUrl);
-    setter(url);
+    setFeedback('');
+    try {
+      const reader = new FileReader();
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error('Gagal membaca gambar'));
+        reader.readAsDataURL(file);
+      });
+      const url = await uploadAdminImage(label, dataUrl);
+      setter(url);
+    } catch (err) {
+      setFeedback(`Gagal mengunggah gambar: ${(err as Error).message}`);
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -281,6 +286,11 @@ export const AdminQuestionsTab: React.FC<AdminQuestionsTabProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     setFeedback('');
+    if (!selectedSubjectId) {
+      setFeedback('Pilih mata pelajaran aktif terlebih dahulu sebelum mengunggah file Excel.');
+      e.target.value = '';
+      return;
+    }
     if (file.size > 15 * 1024 * 1024) {
       setFeedback('Ukuran file Excel maksimal 15 MB.');
       e.target.value = '';
@@ -689,7 +699,15 @@ export const AdminQuestionsTab: React.FC<AdminQuestionsTabProps> = ({
           )}
 
           {feedback && (
-            <div className="px-3.5 py-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-xs font-medium text-emerald-800 dark:text-emerald-300">
+            <div
+              className={`px-3.5 py-2.5 rounded-lg border text-xs font-medium ${
+                feedback.startsWith('Gagal') ||
+                feedback.startsWith('Ukuran') ||
+                feedback.startsWith('Pilih')
+                  ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300'
+                  : 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300'
+              }`}
+            >
               {feedback}
             </div>
           )}

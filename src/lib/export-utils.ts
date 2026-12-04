@@ -270,14 +270,42 @@ async function loadImageForPdf(src: string): Promise<{
     const response = await fetch(src.trim());
     if (!response.ok) return null;
     const blob = await response.blob();
-    if (!blob.type.startsWith('image/')) return null;
+    if (!blob.type.startsWith('image/') || blob.type === 'image/svg+xml') return null;
     const dataUrl = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(String(reader.result));
       reader.onerror = () => reject(new Error('Gagal membaca gambar'));
       reader.readAsDataURL(blob);
     });
-    return { dataUrl, format: blob.type.includes('png') ? 'PNG' : 'JPEG' };
+    if (blob.type === 'image/png') {
+      return { dataUrl, format: 'PNG' };
+    }
+    if (blob.type === 'image/jpeg' || blob.type === 'image/jpg') {
+      return { dataUrl, format: 'JPEG' };
+    }
+    // Convert WebP/GIF/BMP to PNG via offscreen canvas so jsPDF.addImage never throws
+    const pngDataUrl = await new Promise<string | null>((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || img.width;
+          canvas.height = img.naturalHeight || img.height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx || !canvas.width || !canvas.height) {
+            resolve(null);
+            return;
+          }
+          ctx.drawImage(img, 0, 0);
+          resolve(canvas.toDataURL('image/png'));
+        } catch {
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = dataUrl;
+    });
+    return pngDataUrl ? { dataUrl: pngDataUrl, format: 'PNG' } : null;
   } catch {
     return null;
   }
@@ -572,8 +600,9 @@ export function buildScoreExportRows(
       essay_graded: essayGraded,
       essay_grading_status: essayStatus,
       status_essay: statusEssay,
-      nilai_akhir: r.final_score,
-      status_lulus: kkm === null ? r.passing_status : r.final_score >= kkm ? 'Lulus' : 'Belum Lulus',
+      nilai_akhir: Number(r.final_score),
+      status_lulus:
+        kkm === null ? r.passing_status : Number(r.final_score) >= kkm ? 'Lulus' : 'Belum Lulus',
       integritas: r.integrity_status,
       pelanggaran: r.violations_count,
       waktu_selesai: new Date(r.completed_at).toLocaleString('id-ID'),
@@ -710,7 +739,7 @@ export function exportStudentReceiptPDF(params: {
   bodyRows.push(
     [
       essayPending ? 'Nilai Sementara (Skala 0-100)' : 'Nilai Akhir (Skala 0-100)',
-      result.final_score.toFixed(2),
+      Number(result.final_score).toFixed(2),
     ],
     [
       'Status Kelulusan (KKM ' + effectiveKkm + ')',

@@ -225,6 +225,13 @@ export async function reportViolation(
     session_id: string;
     violations_count: number;
     force_submit?: boolean;
+    answers?: {
+      question_id: string;
+      selected_option: OptionKey | null;
+      answer_text?: string;
+      is_doubtful: boolean;
+      client_revision?: number;
+    }[];
   },
   sessionToken: string
 ): Promise<{ disqualified: boolean; result?: ExamResult | null }> {
@@ -329,10 +336,32 @@ export interface AdminOverviewData {
   results: ExamResult[];
 }
 
+async function parseJsonSafe(res: Response): Promise<Record<string, any>> {
+  try {
+    return (await res.json()) as Record<string, any>;
+  } catch {
+    return {};
+  }
+}
+
+function assertAdminResponseOk(
+  res: Response,
+  data: Record<string, any>,
+  fallbackMessage: string
+): void {
+  if (res.status === 401) {
+    clearAdminAuth();
+    throw new Error('UNAUTHORIZED');
+  }
+  if (!res.ok) {
+    throw new Error(typeof data?.error === 'string' && data.error ? data.error : fallbackMessage);
+  }
+}
+
 export async function fetchSubjects(): Promise<Subject[]> {
   const res = await fetch('/api/admin/mata-pelajaran', { headers: getAdminHeaders() });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Gagal memuat data mata pelajaran.');
+  const data = await parseJsonSafe(res);
+  assertAdminResponseOk(res, data, 'Gagal memuat data mata pelajaran.');
   return data.subjects;
 }
 
@@ -342,8 +371,8 @@ export async function createSubject(payload: Omit<Subject, 'id'>): Promise<Subje
     headers: getAdminHeaders(),
     body: JSON.stringify(payload),
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Gagal menambah mata pelajaran.');
+  const data = await parseJsonSafe(res);
+  assertAdminResponseOk(res, data, 'Gagal menambah mata pelajaran.');
   return data.subject;
 }
 
@@ -353,8 +382,8 @@ export async function updateSubject(id: number, payload: Omit<Subject, 'id'>): P
     headers: getAdminHeaders(),
     body: JSON.stringify(payload),
   });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Gagal memperbarui mata pelajaran.');
+  const data = await parseJsonSafe(res);
+  assertAdminResponseOk(res, data, 'Gagal memperbarui mata pelajaran.');
   return data.subject;
 }
 
@@ -363,17 +392,15 @@ export async function deleteSubject(id: number): Promise<void> {
     method: 'DELETE',
     headers: getAdminHeaders(),
   });
-  if (!res.ok) throw new Error('Gagal menghapus mata pelajaran.');
+  const data = await parseJsonSafe(res);
+  assertAdminResponseOk(res, data, 'Gagal menghapus mata pelajaran.');
 }
 
 export async function fetchAdminOverview(): Promise<AdminOverviewData> {
   const res = await fetch('/api/admin/overview', { headers: getAdminHeaders() });
-  if (res.status === 401) {
-    clearAdminAuth();
-    throw new Error('UNAUTHORIZED');
-  }
-  if (!res.ok) throw new Error('Gagal memuat data dashboard proktor.');
-  return res.json();
+  const data = await parseJsonSafe(res);
+  assertAdminResponseOk(res, data, 'Gagal memuat data dashboard proktor.');
+  return data as AdminOverviewData;
 }
 
 export async function updateInstitutionSettings(payload: {
@@ -434,7 +461,8 @@ export async function deleteParticipant(id: string): Promise<void> {
     method: 'DELETE',
     headers: getAdminHeaders(),
   });
-  if (!res.ok) throw new Error('Gagal menghapus peserta.');
+  const data = await parseJsonSafe(res);
+  assertAdminResponseOk(res, data, 'Gagal menghapus peserta.');
 }
 
 export async function bulkImportParticipants(
@@ -488,7 +516,8 @@ export async function deleteExam(id: string): Promise<void> {
     method: 'DELETE',
     headers: getAdminHeaders(),
   });
-  if (!res.ok) throw new Error('Gagal menghapus ujian.');
+  const data = await parseJsonSafe(res);
+  assertAdminResponseOk(res, data, 'Gagal menghapus ujian.');
 }
 
 export async function regenerateExamToken(id: string): Promise<Exam> {
@@ -558,7 +587,8 @@ export async function deleteQuestion(id: string): Promise<void> {
     method: 'DELETE',
     headers: getAdminHeaders(),
   });
-  if (!res.ok) throw new Error('Gagal menghapus soal.');
+  const data = await parseJsonSafe(res);
+  assertAdminResponseOk(res, data, 'Gagal menghapus soal.');
 }
 
 export async function bulkImportQuestions(payload: {

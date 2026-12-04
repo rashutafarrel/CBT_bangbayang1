@@ -1165,7 +1165,11 @@ async function handleProctorRequest(
             session_id: session?.id || null,
             monitoring_status: monitoringStatus,
             integrity_status: rawSessionStatus || (hasStarted ? 'Normal' : 'Belum Mulai'),
-            answered_count: stat?.answered ?? (result ? Number(result.correct_count || 0) + Number(result.wrong_count || 0) : 0),
+            answered_count:
+              stat?.answered ??
+              (result
+                ? Math.max(0, Number(result.total_questions || 0) - Number(result.total_empty || 0))
+                : 0),
             total_questions: totalQuestions,
             remaining_seconds: liveRemaining,
             extra_minutes: extraMinutes,
@@ -1178,8 +1182,8 @@ async function handleProctorRequest(
             start_time: session?.start_time || null,
             end_time: session?.end_time || result?.completed_at || null,
             final_score: result ? Number(result.final_score) : null,
-            correct_count: result ? Number(result.correct_count) : null,
-            wrong_count: result ? Number(result.wrong_count) : null,
+            correct_count: result ? Number(result.total_correct ?? 0) : null,
+            wrong_count: result ? Number(result.total_wrong ?? 0) : null,
           });
         }
       }
@@ -2005,6 +2009,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
         session_id: z.string().min(1),
         violations_count: z.number().int().min(1).max(10),
         force_submit: z.boolean().optional(),
+        answers: z.array(batchAnswerSchema).max(250).optional(),
       });
       const parsed = schema.safeParse(await readJson(request));
       if (!parsed.success) return failure(400, 'Payload pelanggaran tidak valid');
@@ -2021,10 +2026,16 @@ export async function onRequest(context: PagesContext): Promise<Response> {
         return failure(409, 'Sesi ujian telah berakhir.', { code: 'ALREADY_COMPLETED' });
       }
       if (parsed.data.force_submit || update.violations_count >= 3) {
-        const finalized = await finishSession(client, parsed.data.session_id, true, undefined, {
-          participantId: verified.participant_id,
-          examId: verified.exam_id,
-        });
+        const finalized = await finishSession(
+          client,
+          parsed.data.session_id,
+          true,
+          parsed.data.answers,
+          {
+            participantId: verified.participant_id,
+            examId: verified.exam_id,
+          }
+        );
         const showScore = finalized?.exam?.show_score_to_student !== false;
         return json({
           ok: true,
@@ -2331,6 +2342,10 @@ export async function onRequest(context: PagesContext): Promise<Response> {
 
     const subjectMatch = /^\/api\/admin\/mata-pelajaran\/([^/]+)$/.exec(path);
     if (subjectMatch && method === 'PUT') {
+      const subjectId = Number(decodeURIComponent(subjectMatch[1]));
+      if (!Number.isInteger(subjectId) || subjectId <= 0) {
+        return failure(400, 'ID mata pelajaran tidak valid.');
+      }
       const parsed = subjectSchema.safeParse(await readJson(request));
       if (!parsed.success) return failure(400, 'Data mata pelajaran tidak valid.');
       const subject = await checked(
@@ -2340,13 +2355,17 @@ export async function onRequest(context: PagesContext): Promise<Response> {
           'Kode MP': parsed.data.code,
           'Nilai KKM': parsed.data.kkm_score,
           Kelas: parsed.data.class_name || null,
-        }).eq('id', decodeURIComponent(subjectMatch[1])).select('*').maybeSingle()
+        }).eq('id', subjectId).select('*').maybeSingle()
       );
       if (!subject) return failure(404, 'Mata pelajaran tidak ditemukan.');
       return json({ ok: true, subject: subjectForClient(subject) });
     }
     if (subjectMatch && method === 'DELETE') {
-      await checked(client.from('mata_pelajaran').delete().eq('id', decodeURIComponent(subjectMatch[1])));
+      const subjectId = Number(decodeURIComponent(subjectMatch[1]));
+      if (!Number.isInteger(subjectId) || subjectId <= 0) {
+        return failure(400, 'ID mata pelajaran tidak valid.');
+      }
+      await checked(client.from('mata_pelajaran').delete().eq('id', subjectId));
       return json({ ok: true });
     }
 
@@ -2727,11 +2746,18 @@ export async function onRequest(context: PagesContext): Promise<Response> {
 
     if (path === '/api/admin/questions' && method === 'GET') {
       const examId = url.searchParams.get('exam_id');
-      const subjectId = url.searchParams.get('subject_id');
+      const subjectIdRaw = url.searchParams.get('subject_id');
+      let parsedSubjectId: number | null = null;
+      if (subjectIdRaw !== null && subjectIdRaw !== '') {
+        parsedSubjectId = Number(subjectIdRaw);
+        if (!Number.isInteger(parsedSubjectId) || parsedSubjectId <= 0) {
+          return failure(400, 'Parameter subject_id tidak valid.');
+        }
+      }
       return json({
         questions: await allRows((from, to) => {
           let query = client.from('questions').select('*').order('question_number').order('id');
-          if (subjectId) query = query.eq('mata_pelajaran_id', Number(subjectId));
+          if (parsedSubjectId !== null) query = query.eq('mata_pelajaran_id', parsedSubjectId);
           else if (examId) query = query.eq('exam_id', examId);
           return query.range(from, to);
         }),
